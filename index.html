@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      color: #fff;
+      margin-bottom: 20px;
+      font-size: 2.5rem;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+      margin: 20px auto;
+    }
+
+    .cell {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .cell:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    .status {
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #ffaf7b;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* ===== Popup Modal ===== */
+    .popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.6);
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s;
+    }
+
+    .popup.show {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .popup-content {
+      background: #fff;
+      padding: 30px 50px;
+      border-radius: 20px;
+      text-align: center;
+      animation: zoomIn 0.4s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .popup-content h2 {
+      margin-bottom: 15px;
+      font-size: 2rem;
+      color: #3a1c71;
+    }
+
+    .popup-content button {
+      margin-top: 15px;
+      background: #3a1c71;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .popup-content button:hover {
+      background: #d76d77;
+      transform: scale(1.05);
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tic Tac Toe</h1>
+    <div class="status" id="status">Player X's Turn</div>
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+    <button class="btn" onclick="resetGame()">Restart</button>
+    <p style="font-family: 'Agency FB';">@copy Created by Abhay Biramane</p>
+  </div>
+
+  <!-- Popup Modal -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h2 id="popupMessage">Winner!</h2>
+      <button onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+    const popup = document.getElementById("popup");
+    const popupMessage = document.getElementById("popupMessage");
+    let currentPlayer = "X";
+    let gameState = ["", "", "", "", "", "", "", "", ""];
+    let gameActive = true;
+
+    const winningConditions = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function handleClick(e) {
+      const index = e.target.getAttribute("data-index");
+      if (gameState[index] !== "" || !gameActive) return;
+
+      gameState[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+
+      checkWinner();
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      if (gameActive) {
+        statusText.textContent = `Player ${currentPlayer}'s Turn`;
+      }
+    }
+
+    function checkWinner() {
+      let roundWon = false;
+      for (let condition of winningConditions) {
+        const [a,b,c] = condition;
+        if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        popupMessage.textContent = `🎉 Player ${currentPlayer} Wins!`;
+        openPopup();
+        gameActive = false;
+        return;
+      }
+
+      if (!gameState.includes("")) {
+        popupMessage.textContent = "😮 It's a Draw!";
+        openPopup();
+        gameActive = false;
+      }
+    }
+
+    function resetGame() {
+      currentPlayer = "X";
+      gameState = ["", "", "", "", "", "", "", "", ""];
+      gameActive = true;
+      statusText.textContent = `Player X's Turn`;
+      cells.forEach(cell => cell.textContent = "");
+    }
+
+    function openPopup() {
+      popup.classList.add("show");
+    }
+
+    function closePopup() {
+      popup.classList.remove("show");
+      resetGame();
+    }
+
+    cells.forEach(cell => cell.addEventListener("click", handleClick));
+  </script>
+
+</body>
+</html>
